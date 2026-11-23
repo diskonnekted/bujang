@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bujang - Budget Urip Jawa Tengah (Budgeting & Rekap Biaya)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- TOP NAVBAR -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
+            <i data-lucide="wallet-cards" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-xl tracking-tight text-slate-900">Bu<span class="text-emerald-600">jang</span></span>
+              <span class="text-[10px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-200">Budget Urip Jawa Tengah</span>
+            </div>
+            <p class="text-xs text-slate-500 hidden sm:block">Kelola Gaji, Pemasukan Sampingan & Rekap Belanja Rumah Tangga Jateng</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <!-- Month Selector -->
+          <div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-lg border border-slate-200">
+            <i data-lucide="calendar" class="w-4 h-4 text-slate-500 ml-1"></i>
+            <input type="month" id="globalMonthPicker" class="bg-transparent text-sm font-semibold text-slate-700 outline-none cursor-pointer">
+          </div>
+
+          <!-- User Account Badge & Switcher -->
+          <div class="relative">
+            <button onclick="toggleUserDropdown()" id="userAccountBtn" class="flex items-center gap-2 px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-xl border border-emerald-200 text-xs font-semibold transition">
+              <i data-lucide="user" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span id="userNameNav">Memuat akun...</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-emerald-500"></i>
+            </button>
+            <div id="userDropdown" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-200 py-2 z-50 text-xs">
+              <div class="px-3 py-2 border-b border-slate-100">
+                <div class="font-bold text-slate-800" id="userDropdownName">Budi Santoso</div>
+                <div class="text-[11px] text-slate-500 truncate" id="userDropdownEmail">budi@jateng.id</div>
+                <div class="text-[10px] text-emerald-700 font-semibold mt-1">Akun Privat Terisolasi</div>
+              </div>
+              <button onclick="openAuthModal('login')" class="w-full text-left px-3 py-2 text-slate-700 hover:bg-slate-50 flex items-center gap-2">
+                <i data-lucide="log-in" class="w-3.5 h-3.5 text-slate-500"></i>
+                <span>Ganti Akun (Login)</span>
+              </button>
+              <button onclick="openAuthModal('register')" class="w-full text-left px-3 py-2 text-slate-700 hover:bg-slate-50 flex items-center gap-2">
+                <i data-lucide="user-plus" class="w-3.5 h-3.5 text-slate-500"></i>
+                <span>Daftar Akun Baru</span>
+              </button>
+              <div class="border-t border-slate-100 my-1"></div>
+              <button onclick="logoutUser()" class="w-full text-left px-3 py-2 text-rose-600 hover:bg-rose-50 flex items-center gap-2 font-semibold">
+                <i data-lucide="log-out" class="w-3.5 h-3.5 text-rose-500"></i>
+                <span>Keluar (Logout)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Android API Docs Link -->
+          <a href="/docs" target="_blank" class="hidden md:flex items-center gap-1.5 text-xs font-semibold px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg border border-slate-200 transition">
+            <i data-lucide="code-2" class="w-4 h-4 text-emerald-600"></i>
+            <span>REST API (Android)</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- NAVIGATION TABS -->
+      <nav class="flex gap-2 sm:gap-6 overflow-x-auto no-scrollbar border-t border-slate-100 py-2.5 text-sm font-medium">
+        <button onclick="switchTab('analytics')" id="tab-analytics" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-emerald-700 bg-emerald-50 font-semibold transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Dashboard & Analitik</span>
+        </button>
+        <button onclick="switchTab('expenses')" id="tab-expenses" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+          <i data-lucide="receipt" class="w-4 h-4"></i>
+          <span>Pengeluaran Belanja</span>
+        </button>
+        <button onclick="switchTab('incomes')" id="tab-incomes" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+          <i data-lucide="trending-up" class="w-4 h-4"></i>
+          <span>Pemasukan & Sampingan</span>
+        </button>
+        <button onclick="switchTab('prices')" id="tab-prices" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+          <i data-lucide="tag" class="w-4 h-4"></i>
+          <span>Katalog Harga Jateng</span>
+        </button>
+        <button onclick="switchTab('budgets')" id="tab-budgets" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+          <i data-lucide="target" class="w-4 h-4"></i>
+          <span>Anggaran Kategori</span>
+        </button>
+        <button onclick="switchTab('android')" id="tab-android" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+          <i data-lucide="smartphone" class="w-4 h-4"></i>
+          <span>Backend Android</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
+
+    <!-- ==================================================== -->
+    <!-- TAB 1: DASHBOARD & ANALITIK -->
+    <!-- ==================================================== -->
+    <section id="section-analytics" class="space-y-6">
+      <!-- HIGHLIGHT SUMMARY CARDS -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Card 1: Total Pemasukan -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm relative overflow-hidden">
+          <div class="flex items-center justify-between text-slate-500 mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider">Total Pemasukan</span>
+            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="text-2xl font-extrabold text-slate-900" id="summaryTotalIncome">Rp 0</div>
+          <div class="mt-2 text-xs flex flex-wrap items-center gap-1.5 text-slate-600">
+            <span class="inline-flex items-center px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold text-[11px]" id="summarySideIncomeBadge">
+              Sampingan: Rp 0 (0%)
+            </span>
+          </div>
+        </div>
+
+        <!-- Card 2: Total Pengeluaran -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm relative overflow-hidden">
+          <div class="flex items-center justify-between text-slate-500 mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider">Total Pengeluaran</span>
+            <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="text-2xl font-extrabold text-slate-900" id="summaryTotalExpense">Rp 0</div>
+          <div class="mt-2 text-xs text-slate-500 flex items-center justify-between">
+            <span id="summaryTxCount">0 transaksi</span>
+            <span id="summaryDailyAvg">Rata-rata: Rp 0/hari</span>
+          </div>
+        </div>
+
+        <!-- Card 3: Sisa Saldo / Net Cashflow -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm relative overflow-hidden">
+          <div class="flex items-center justify-between text-slate-500 mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider">Sisa Saldo (Cash Flow)</span>
+            <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+              <i data-lucide="piggy-bank" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="text-2xl font-extrabold" id="summaryNetSavings">Rp 0</div>
+          <div class="mt-2 text-xs text-slate-600 flex items-center gap-1.5">
+            <span class="font-medium">Rasio Tabungan:</span>
+            <span class="font-bold text-emerald-600" id="summarySavingsRate">0%</span>
+          </div>
+        </div>
+
+        <!-- Card 4: Evaluasi Standar Jawa Tengah -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm relative overflow-hidden">
+          <div class="flex items-center justify-between text-slate-500 mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider">Benchmark Jateng</span>
+            <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+              <i data-lucide="scale" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="text-2xl font-extrabold text-slate-900" id="summaryBenchmarkDiff">Rp 0</div>
+          <div class="mt-2 text-xs text-slate-500 flex items-center justify-between">
+            <span id="summaryBenchmarkStatus" class="font-medium">Memuat data...</span>
+            <span id="summaryBenchmarkCount">0 item dicek</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SMART INSIGHTS ALERT -->
+      <div id="insightsContainer" class="space-y-2">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- CHARTS ROW -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Chart 1: Pemasukan (Gaji vs Sampingan vs Investasi) -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+              <i data-lucide="pie-chart" class="w-4 h-4 text-emerald-600"></i>
+              Sumber Pemasukan
+            </h3>
+            <span class="text-xs text-slate-500">Gaji vs Sampingan</span>
+          </div>
+          <div class="flex-1 flex items-center justify-center min-h-[220px]">
+            <canvas id="incomeCompositionChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 2: Komposisi Pengeluaran per Kategori -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+              <i data-lucide="donut" class="w-4 h-4 text-indigo-600"></i>
+              Pengeluaran per Kategori
+            </h3>
+            <span class="text-xs text-slate-500">Alokasi Biaya</span>
+          </div>
+          <div class="flex-1 flex items-center justify-center min-h-[220px]">
+            <canvas id="expenseCategoryChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 3: Tren Harian Transaksi -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+              <i data-lucide="line-chart" class="w-4 h-4 text-teal-600"></i>
+              Aktivitas Transaksi Harian
+            </h3>
+            <span class="text-xs text-slate-500">Bulan Ini</span>
+          </div>
+          <div class="flex-1 flex items-center justify-center min-h-[220px]">
+            <canvas id="dailyTrendChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- PERBANDINGAN HARGA BELANJA DENGAN STANDAR JAWA TENGAH -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row justify-between sm:items-center gap-2 bg-slate-50/50">
+          <div>
+            <h3 class="font-bold text-slate-800 flex items-center gap-2 text-base">
+              <i data-lucide="compass" class="w-5 h-5 text-emerald-600"></i>
+              Analisis Harga Belanja Riil vs Acuan Standar Jawa Tengah
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Membandingkan harga beli Anda dengan rata-rata komoditas pasar tradisional/modern di wilayah Jawa Tengah.</p>
+          </div>
+          <button onclick="switchTab('prices')" class="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg border border-emerald-200 flex items-center gap-1.5 self-start sm:self-auto transition">
+            <i data-lucide="edit" class="w-3.5 h-3.5"></i>
+            <span>Kelola Acuan Harga</span>
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+              <tr>
+                <th class="py-3 px-4">Tanggal & Transaksi</th>
+                <th class="py-3 px-4">Komoditas Acuan Jateng</th>
+                <th class="py-3 px-4 text-right">Harga Beli Anda</th>
+                <th class="py-3 px-4 text-right">Standar Jateng</th>
+                <th class="py-3 px-4 text-right">Selisih</th>
+                <th class="py-3 px-4 text-center">Status Evaluasi</th>
+              </tr>
+            </thead>
+            <tbody id="jatengComparisonTableBody" class="divide-y divide-slate-100 text-slate-700">
+              <tr><td colspan="6" class="text-center py-6 text-slate-400">Memuat analisis komparasi...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================== -->
+    <!-- TAB 2: PENGELUARAN BELANJA -->
+    <!-- ==================================================== -->
+    <section id="section-expenses" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Catatan Pengeluaran Rumah Tangga</h2>
+          <p class="text-xs text-slate-500">Catat setiap pengeluaran dapur, belanja pangan, tagihan, dan utilitas rumah tangga.</p>
+        </div>
+        <button onclick="openExpenseModal()" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-semibold text-sm shadow-sm transition">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>Tambah Pengeluaran</span>
+        </button>
+      </div>
+
+      <!-- Filters & Expense List -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="expenseFilterCategory" onchange="loadExpenses()" class="text-xs font-medium bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-700 outline-none">
+              <option value="">Semua Kategori</option>
+              <option value="Pangan & Sembako">Pangan & Sembako</option>
+              <option value="Lauk Pauk & Protein">Lauk Pauk & Protein</option>
+              <option value="Sayur & Bumbu">Sayur & Bumbu</option>
+              <option value="Tagihan & Utilitas">Tagihan & Utilitas</option>
+              <option value="Transportasi">Transportasi</option>
+              <option value="Kebersihan & Rumah Tangga">Kebersihan & Rumah Tangga</option>
+              <option value="Konsumsi & Jajan">Konsumsi & Jajan</option>
+              <option value="Kesehatan">Kesehatan</option>
+              <option value="Pendidikan / Anak">Pendidikan / Anak</option>
+              <option value="Lain-lain">Lain-lain</option>
+            </select>
+
+            <select id="expenseFilterPayment" onchange="loadExpenses()" class="text-xs font-medium bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-700 outline-none">
+              <option value="">Semua Metode Bayar</option>
+              <option value="Tunai">Tunai</option>
+              <option value="QRIS">QRIS / E-Wallet</option>
+              <option value="Transfer Bank">Transfer Bank</option>
+              <option value="Debit ATM">Kartu Debit</option>
+            </select>
+          </div>
+
+          <div class="text-xs text-slate-500 font-medium" id="expenseSummaryCount">
+            0 transaksi pengeluaran
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+              <tr>
+                <th class="py-3 px-4">Tanggal</th>
+                <th class="py-3 px-4">Kebutuhan / Barang</th>
+                <th class="py-3 px-4">Kategori</th>
+                <th class="py-3 px-4 text-right">Kuantitas</th>
+                <th class="py-3 px-4 text-right">Nominal (Rp)</th>
+                <th class="py-3 px-4">Metode Bayar</th>
+                <th class="py-3 px-4">Tautan Acuan Jateng</th>
+                <th class="py-3 px-4 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="expensesTableBody" class="divide-y divide-slate-100 text-slate-700">
+              <tr><td colspan="8" class="text-center py-6 text-slate-400">Memuat transaksi pengeluaran...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================== -->
+    <!-- TAB 3: PEMASUKAN & SUMBER SAMPINGAN -->
+    <!-- ==================================================== -->
+    <section id="section-incomes" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Pemasukan Pokok & Penghasilan Sampingan</h2>
+          <p class="text-xs text-slate-500">Rekap gaji bulanan, honor freelance, hasil usaha rumahan, penjualan sampingan, dan dividen.</p>
+        </div>
+        <button onclick="openIncomeModal()" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-semibold text-sm shadow-sm transition">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>Tambah Pemasukan</span>
+        </button>
+      </div>
+
+      <!-- Incomes List -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50">
+          <div class="flex items-center gap-2">
+            <select id="incomeFilterType" onchange="loadIncomes()" class="text-xs font-medium bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-700 outline-none">
+              <option value="">Semua Tipe Pemasukan</option>
+              <option value="salary">Gaji Pokok / Utama</option>
+              <option value="side_income">Pekerjaan / Usaha Sampingan</option>
+              <option value="investment">Investasi / Pasif</option>
+              <option value="other">Bonus / Lain-lain</option>
+            </select>
+          </div>
+          <div class="text-xs text-slate-500 font-medium" id="incomeSummaryCount">0 data pemasukan</div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+              <tr>
+                <th class="py-3 px-4">Tanggal</th>
+                <th class="py-3 px-4">Deskripsi / Judul</th>
+                <th class="py-3 px-4">Tipe & Kategori</th>
+                <th class="py-3 px-4">Sumber / Pemberi Kerja</th>
+                <th class="py-3 px-4 text-right">Nominal (Rp)</th>
+                <th class="py-3 px-4">Catatan</th>
+                <th class="py-3 px-4 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="incomesTableBody" class="divide-y divide-slate-100 text-slate-700">
+              <tr><td colspan="7" class="text-center py-6 text-slate-400">Memuat data pemasukan...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================== -->
+    <!-- TAB 4: KATALOG HARGA JAWA TENGAH & CUSTOM -->
+    <!-- ==================================================== -->
+    <section id="section-prices" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Katalog Harga Standar Jawa Tengah & Custom</h2>
+          <p class="text-xs text-slate-500">Daftar harga sembako, bumbu dapur, utilitas listrik/air, gas, dan BBM wilayah Jateng. Anda dapat mengedit atau menambah item custom.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="resetDefaultPrices()" class="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-medium text-xs border border-slate-200 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Reset Standar Jateng</span>
+          </button>
+          <button onclick="openPriceModal()" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-semibold text-sm shadow-sm transition">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>Tambah Item Custom</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filters & Price Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50">
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="priceSearchInput" onkeyup="debounceLoadPrices()" placeholder="Cari nama barang / bumbu..." class="text-xs bg-white border border-slate-200 rounded-lg px-3 py-1.5 w-48 outline-none">
+            
+            <select id="priceFilterCategory" onchange="loadPrices()" class="text-xs font-medium bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-700 outline-none">
+              <option value="">Semua Kategori</option>
+              <option value="Pangan & Sembako">Pangan & Sembako</option>
+              <option value="Lauk Pauk & Protein">Lauk Pauk & Protein</option>
+              <option value="Sayur & Bumbu">Sayur & Bumbu</option>
+              <option value="Tagihan & Utilitas">Tagihan & Utilitas</option>
+              <option value="Transportasi">Transportasi</option>
+              <option value="Kebersihan & Rumah Tangga">Kebersihan & Rumah Tangga</option>
+              <option value="Konsumsi & Jajan">Konsumsi & Jajan</option>
+            </select>
+          </div>
+          <div class="text-xs text-slate-500 font-medium" id="priceSummaryCount">0 komoditas terdaftar</div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+              <tr>
+                <th class="py-3 px-4">Nama Komoditas / Layanan</th>
+                <th class="py-3 px-4">Kategori</th>
+                <th class="py-3 px-4">Satuan</th>
+                <th class="py-3 px-4 text-right">Harga Acuan Jateng</th>
+                <th class="py-3 px-4 text-right">Rentang Pasar (Min - Max)</th>
+                <th class="py-3 px-4">Wilayah / Catatan</th>
+                <th class="py-3 px-4 text-center">Tipe</th>
+                <th class="py-3 px-4 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="pricesTableBody" class="divide-y divide-slate-100 text-slate-700">
+              <tr><td colspan="8" class="text-center py-6 text-slate-400">Memuat katalog harga...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================== -->
+    <!-- TAB 5: ANGGARAN KATEGORI (BUDGETS) -->
+    <!-- ==================================================== -->
+    <section id="section-budgets" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Alokasi Anggaran Bulanan per Kategori</h2>
+          <p class="text-xs text-slate-500">Tetapkan batas maksimal pengeluaran bulanan agar keuangan rumah tangga tetap terkendali.</p>
+        </div>
+        <button onclick="openBudgetModal()" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-semibold text-sm shadow-sm transition">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>Tetapkan Anggaran</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="budgetCardsContainer">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ==================================================== -->
+    <!-- TAB 6: BACKEND UNTUK APLIKASI ANDROID -->
+    <!-- ==================================================== -->
+    <section id="section-android" class="hidden space-y-6">
+      <div class="bg-gradient-to-r from-emerald-800 to-teal-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-2xl">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-700/60 rounded-full text-xs font-semibold tracking-wide uppercase text-emerald-200">
+              <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+              <span>Android Ready Backend Architecture</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Backend RESTful API Siap Terhubung ke Aplikasi Android</h2>
+            <p class="text-sm text-emerald-100/90 leading-relaxed">
+              Aplikasi ini dirancang modular dengan arsitektur RESTful standar, response JSON terstruktur, dan CORS aktif. Anda dapat langsung menghubungkan aplikasi Android (Jetpack Compose, Kotlin Retrofit / Ktor, Flutter, atau React Native) ke backend ini.
+            </p>
+          </div>
+          <div class="flex flex-col gap-2.5 shrink-0">
+            <a href="/docs" target="_blank" class="flex items-center justify-center gap-2 bg-white text-emerald-900 hover:bg-emerald-50 px-5 py-3 rounded-xl font-bold text-sm shadow-lg transition">
+              <i data-lucide="file-text" class="w-4 h-4"></i>
+              <span>Buka Swagger Docs (/docs)</span>
+            </a>
+            <a href="/openapi.json" target="_blank" class="flex items-center justify-center gap-2 bg-emerald-700/60 hover:bg-emerald-700 text-white px-5 py-3 rounded-xl font-semibold text-sm border border-emerald-500/40 transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>OpenAPI Specification (/openapi.json)</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Endpoints Reference Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
+        <h3 class="font-bold text-slate-900 text-lg flex items-center gap-2">
+          <i data-lucide="network" class="w-5 h-5 text-emerald-600"></i>
+          Daftar Endpoint Utama untuk Android Retrofit / Ktor
+        </h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Incomes -->
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-800 text-sm">Pemasukan (Gaji & Sampingan)</span>
+              <span class="text-[11px] font-mono bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-semibold">/api/incomes</span>
+            </div>
+            <p class="text-xs text-slate-500">Mendukung filter <code class="bg-slate-200 px-1 py-0.5 rounded">month_year</code>, <code class="bg-slate-200 px-1 py-0.5 rounded">income_type</code> (salary, side_income, investment).</p>
+            <div class="text-xs font-mono text-slate-600 space-y-1">
+              <div><span class="text-emerald-600 font-bold">GET</span> /api/incomes</div>
+              <div><span class="text-blue-600 font-bold">POST</span> /api/incomes</div>
+              <div><span class="text-amber-600 font-bold">PUT</span> /api/incomes/{id}</div>
+              <div><span class="text-rose-600 font-bold">DELETE</span> /api/incomes/{id}</div>
+            </div>
+          </div>
+
+          <!-- Expenses -->
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-800 text-sm">Pengeluaran Rumah Tangga</span>
+              <span class="text-[11px] font-mono bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-semibold">/api/expenses</span>
+            </div>
+            <p class="text-xs text-slate-500">Mencatat belanja, menghubungkan ke acuan harga Jateng, dan metode pembayaran.</p>
+            <div class="text-xs font-mono text-slate-600 space-y-1">
+              <div><span class="text-emerald-600 font-bold">GET</span> /api/expenses</div>
+              <div><span class="text-blue-600 font-bold">POST</span> /api/expenses</div>
+              <div><span class="text-amber-600 font-bold">PUT</span> /api/expenses/{id}</div>
+              <div><span class="text-rose-600 font-bold">DELETE</span> /api/expenses/{id}</div>
+            </div>
+          </div>
+
+          <!-- Price References -->
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-800 text-sm">Katalog Harga Acuan Jateng & Custom</span>
+              <span class="text-[11px] font-mono bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-semibold">/api/prices</span>
+            </div>
+            <p class="text-xs text-slate-500">Membaca daftar harga sembako & utilitas Jateng, menambah item custom, atau mengedit harga pasar.</p>
+            <div class="text-xs font-mono text-slate-600 space-y-1">
+              <div><span class="text-emerald-600 font-bold">GET</span> /api/prices?category=...&region=...</div>
+              <div><span class="text-blue-600 font-bold">POST</span> /api/prices</div>
+              <div><span class="text-amber-600 font-bold">PUT</span> /api/prices/{id}</div>
+            </div>
+          </div>
+
+          <!-- Analytics -->
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-800 text-sm">Fungsi Analitik & Evaluasi</span>
+              <span class="text-[11px] font-mono bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-semibold">/api/analytics/*</span>
+            </div>
+            <p class="text-xs text-slate-500">Ringkasan keuangan, cashflow, perbandingan belanja vs harga Jateng, dan tren harian.</p>
+            <div class="text-xs font-mono text-slate-600 space-y-1">
+              <div><span class="text-emerald-600 font-bold">GET</span> /api/analytics/summary</div>
+              <div><span class="text-emerald-600 font-bold">GET</span> /api/analytics/category-breakdown</div>
+              <div><span class="text-emerald-600 font-bold">GET</span> /api/analytics/jateng-comparison</div>
+              <div><span class="text-emerald-600 font-bold">GET</span> /api/analytics/insights</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Android Retrofit Example -->
+        <div class="mt-4 p-4 rounded-xl bg-slate-900 text-slate-200 font-mono text-xs overflow-x-auto space-y-2">
+          <div class="text-slate-400">// Contoh interface Kotlin Retrofit untuk Android Studio:</div>
+          <pre class="text-emerald-400">interface BudgetApiService {
+    @GET("api/analytics/summary")
+    suspend fun getSummary(@Query("month_year") monthYear: String): AnalyticsSummary
+
+    @GET("api/incomes")
+    suspend fun getIncomes(@Query("income_type") incomeType: String? = null): List&lt;IncomeResponse&gt;
+
+    @POST("api/expenses")
+    suspend fun createExpense(@Body request: ExpenseCreateRequest): ExpenseResponse
+
+    @GET("api/prices")
+    suspend fun getJatengPrices(@Query("region") region: String = "Jawa Tengah"): List&lt;PriceReferenceResponse&gt;
+}</pre>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================================================== -->
+  <!-- MODAL: TAMBAH / EDIT PENGELUARAN -->
+  <!-- ==================================================== -->
+  <div id="expenseModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-slate-900 text-base flex items-center gap-2" id="expenseModalTitle">
+          <i data-lucide="receipt" class="w-5 h-5 text-emerald-600"></i>
+          <span>Catat Pengeluaran Baru</span>
+        </h3>
+        <button onclick="closeExpenseModal()" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="expenseForm" onsubmit="submitExpense(event)" class="space-y-3">
+        <input type="hidden" id="expenseId">
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Kebutuhan / Belanja *</label>
+          <input type="text" id="expenseTitleInput" required placeholder="cth: Belanja Beras C4 & Minyak Goreng" class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori *</label>
+            <select id="expenseCategoryInput" required class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500 bg-white">
+              <option value="Pangan & Sembako">Pangan & Sembako</option>
+              <option value="Lauk Pauk & Protein">Lauk Pauk & Protein</option>
+              <option value="Sayur & Bumbu">Sayur & Bumbu</option>
+              <option value="Tagihan & Utilitas">Tagihan & Utilitas</option>
+              <option value="Transportasi">Transportasi</option>
+              <option value="Kebersihan & Rumah Tangga">Kebersihan & Rumah Tangga</option>
+              <option value="Konsumsi & Jajan">Konsumsi & Jajan</option>
+              <option value="Kesehatan">Kesehatan</option>
+              <option value="Pendidikan / Anak">Pendidikan / Anak</option>
+              <option value="Lain-lain">Lain-lain</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal *</label>
+            <input type="date" id="expenseDateInput" required class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500">
+          </div>
+        </div>
+
+        <!-- Tautan Acuan Jateng (Opsional) -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Tautkan Acuan Harga Jateng (Opsional)</label>
+          <select id="expensePriceRefInput" onchange="onPriceRefSelected()" class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500 bg-white">
+            <option value="">-- Pilih Komoditas Acuan Jateng --</option>
+          </select>
+          <p class="text-[11px] text-slate-400 mt-1">Memilih acuan akan otomatis mengisi estimasi harga standar dan mengaktifkan analisis hemat/mahal.</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah (Qty)</label>
+            <input type="number" step="any" id="expenseQtyInput" value="1" oninput="calculateExpenseTotal()" class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Satuan</label>
+            <input type="text" id="expenseUnitInput" placeholder="kg / liter / pcs" class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Harga Satuan (Rp)</label>
+            <input type="number" step="any" id="expenseUnitPriceInput" oninput="calculateExpenseTotal()" placeholder="0" class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Total Pengeluaran (Rp) *</label>
+            <input type="number" step="any" id="expenseAmountInput" required placeholder="0" class="w-full text-sm font-bold border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Metode Pembayaran</label>
+            <select id="expensePaymentInput" class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500 bg-white">
+              <option value="Tunai">Tunai</option>
+              <option value="QRIS">QRIS / E-Wallet</option>
+              <option value="Transfer Bank">Transfer Bank</option>
+              <option value="Debit ATM">Kartu Debit</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Tambahan</label>
+          <input type="text" id="expenseNotesInput" placeholder="cth: Beli di Pasar Johar Semarang" class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500">
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeExpenseModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Batal</button>
+          <button type="submit" class="px-5 py-2 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition">Simpan Pengeluaran</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================================================== -->
+  <!-- MODAL: TAMBAH / EDIT PEMASUKAN -->
+  <!-- ==================================================== -->
+  <div id="incomeModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-slate-900 text-base flex items-center gap-2" id="incomeModalTitle">
+          <i data-lucide="trending-up" class="w-5 h-5 text-emerald-600"></i>
+          <span>Catat Pemasukan Baru</span>
+        </h3>
+        <button onclick="closeIncomeModal()" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="incomeForm" onsubmit="submitIncome(event)" class="space-y-3">
+        <input type="hidden" id="incomeId">
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Pemasukan *</label>
+          <input type="text" id="incomeTitleInput" required placeholder="cth: Gaji Pokok Bulanan / Proyek Desain Freelance" class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tipe Pemasukan *</label>
+            <select id="incomeTypeInput" required onchange="onIncomeTypeChanged()" class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500 bg-white">
+              <option value="salary">Gaji Pokok / Utama</option>
+              <option value="side_income">Pekerjaan / Usaha Sampingan</option>
+              <option value="investment">Investasi / Pasif</option>
+              <option value="other">Bonus / Hadiah / Lain-lain</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori *</label>
+            <input type="text" id="incomeCategoryInput" required value="Gaji Utama" placeholder="cth: Gaji Utama / Freelance" class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal Pemasukan (Rp) *</label>
+            <input type="number" step="any" id="incomeAmountInput" required placeholder="0" class="w-full text-sm font-bold border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal *</label>
+            <input type="date" id="incomeDateInput" required class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Pemberi Kerja / Klien / Sumber Dana</label>
+          <input type="text" id="incomeSourceInput" placeholder="cth: PT Maju Jaya / Klien Toko Online Semarang" class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan</label>
+          <input type="text" id="incomeNotesInput" placeholder="cth: Transfer m-banking tanggal 1" class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500">
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeIncomeModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Batal</button>
+          <button type="submit" class="px-5 py-2 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition">Simpan Pemasukan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================================================== -->
+  <!-- MODAL: TAMBAH / EDIT HARGA ACUAN (JATENG & CUSTOM) -->
+  <!-- ==================================================== -->
+  <div id="priceModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-slate-900 text-base flex items-center gap-2" id="priceModalTitle">
+          <i data-lucide="tag" class="w-5 h-5 text-emerald-600"></i>
+          <span>Tambah Item Harga Acuan</span>
+        </h3>
+        <button onclick="closePriceModal()" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="priceForm" onsubmit="submitPrice(event)" class="space-y-3">
+        <input type="hidden" id="priceId">
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Komoditas / Layanan *</label>
+          <input type="text" id="priceNameInput" required placeholder="cth: Telur Bebek Asin Brebes / Beras Mentik Wangi" class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori *</label>
+            <select id="priceCategoryInput" required class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500 bg-white">
+              <option value="Pangan & Sembako">Pangan & Sembako</option>
+              <option value="Lauk Pauk & Protein">Lauk Pauk & Protein</option>
+              <option value="Sayur & Bumbu">Sayur & Bumbu</option>
+              <option value="Tagihan & Utilitas">Tagihan & Utilitas</option>
+              <option value="Transportasi">Transportasi</option>
+              <option value="Kebersihan & Rumah Tangga">Kebersihan & Rumah Tangga</option>
+              <option value="Konsumsi & Jajan">Konsumsi & Jajan</option>
+              <option value="Kesehatan">Kesehatan</option>
+              <option value="Lain-lain">Lain-lain</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Satuan Ukuran *</label>
+            <input type="text" id="priceUnitInput" required placeholder="kg / liter / tabung / ikat / porsi" class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Harga Acuan (Rp) *</label>
+            <input type="number" step="any" id="priceStandardInput" required placeholder="0" class="w-full text-sm font-bold border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Harga Min (Pasar)</label>
+            <input type="number" step="any" id="priceMinInput" placeholder="0" class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Harga Max (Pasar)</label>
+            <input type="number" step="any" id="priceMaxInput" placeholder="0" class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Wilayah Acuan</label>
+          <input type="text" id="priceRegionInput" value="Jawa Tengah (Umum)" placeholder="cth: Semarang, Solo, Brebes, Banyumas, Pekalongan" class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan / Keterangan Spesifikasi</label>
+          <input type="text" id="priceNotesInput" placeholder="cth: Standar pasar tradisional di Boyolali" class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500">
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closePriceModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Batal</button>
+          <button type="submit" class="px-5 py-2 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition">Simpan Harga</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================================================== -->
+  <!-- MODAL: SET ANGGARAN BULANAN (BUDGET) -->
+  <!-- ==================================================== -->
+  <div id="budgetModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+          <i data-lucide="target" class="w-5 h-5 text-emerald-600"></i>
+          <span>Tetapkan Pagu Anggaran</span>
+        </h3>
+        <button onclick="closeBudgetModal()" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="budgetForm" onsubmit="submitBudget(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori Anggaran *</label>
+          <select id="budgetCategoryInput" required class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500 bg-white">
+            <option value="Pangan & Sembako">Pangan & Sembako</option>
+            <option value="Lauk Pauk & Protein">Lauk Pauk & Protein</option>
+            <option value="Sayur & Bumbu">Sayur & Bumbu</option>
+            <option value="Tagihan & Utilitas">Tagihan & Utilitas</option>
+            <option value="Transportasi">Transportasi</option>
+            <option value="Kebersihan & Rumah Tangga">Kebersihan & Rumah Tangga</option>
+            <option value="Konsumsi & Jajan">Konsumsi & Jajan</option>
+            <option value="Kesehatan">Kesehatan</option>
+            <option value="Pendidikan / Anak">Pendidikan / Anak</option>
+            <option value="Lain-lain">Lain-lain</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Batas Maksimal Bulanan (Rp) *</label>
+          <input type="number" step="any" id="budgetLimitInput" required placeholder="cth: 1500000" class="w-full text-sm font-bold border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500">
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeBudgetModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Batal</button>
+          <button type="submit" class="px-5 py-2 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition">Terapkan Anggaran</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================================================== -->
+  <!-- MODAL: LOGIN / REGISTER (MULTI-USER PRIVATE) -->
+  <!-- ==================================================== -->
+  <div id="authModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="text-center space-y-1">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-400 text-white flex items-center justify-center mx-auto shadow-md">
+          <i data-lucide="shield-check" class="w-6 h-6"></i>
+        </div>
+        <h3 class="font-extrabold text-slate-900 text-lg" id="authModalTitle">Masuk ke Bujang</h3>
+        <p class="text-xs text-slate-500" id="authModalDesc">Akses buku anggaran & rekap biaya privat Anda.</p>
+      </div>
+
+      <!-- Tab Switcher Login vs Register -->
+      <div class="flex bg-slate-100 p-1 rounded-xl text-xs font-bold text-slate-600">
+        <button type="button" onclick="switchAuthTab('login')" id="authTabLogin" class="flex-1 py-1.5 rounded-lg bg-white shadow-sm text-emerald-800 transition">Masuk</button>
+        <button type="button" onclick="switchAuthTab('register')" id="authTabRegister" class="flex-1 py-1.5 rounded-lg text-slate-500 transition">Daftar Akun</button>
+      </div>
+
+      <form id="authForm" onsubmit="submitAuth(event)" class="space-y-3">
+        <!-- Field Nama Lengkap (Khusus Register) -->
+        <div id="authNameField" class="hidden">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap *</label>
+          <input type="text" id="authNameInput" placeholder="cth: Siti Rahayu (Solo)" class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Email *</label>
+          <input type="email" id="authEmailInput" required placeholder="nama@email.com" class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+          <input type="password" id="authPasswordInput" required placeholder="Minimal 6 karakter" class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500">
+        </div>
+
+        <button type="submit" id="authSubmitBtn" class="w-full py-2.5 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition shadow-md shadow-emerald-600/20">
+          Masuk ke Akun
+        </button>
+
+        <!-- Demo User Quick Login Button -->
+        <div class="pt-2 border-t border-slate-100 text-center">
+          <button type="button" onclick="quickLoginDemo()" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 flex items-center justify-center gap-1.5 mx-auto">
+            <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500"></i>
+            <span>Gunakan Akun Demo Budi Santoso</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-sm transform transition-all duration-300 translate-y-20 opacity-0 pointer-events-none">
+    <div id="toastIcon"></div>
+    <span id="toastMessage">Pemberitahuan</span>
+  </div>
+
+  <!-- APPLICATION JAVASCRIPT -->
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
