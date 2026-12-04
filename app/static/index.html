@@ -43,21 +43,21 @@
   <!-- TOP NAVBAR -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex justify-between items-center h-16">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
+      <div class="flex justify-between items-center gap-2 h-16">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
             <i data-lucide="wallet-cards" class="w-6 h-6"></i>
           </div>
-          <div>
+          <div class="min-w-0">
             <div class="flex items-center gap-2">
               <span class="font-extrabold text-xl tracking-tight text-slate-900">Bu<span class="text-emerald-600">jang</span></span>
-              <span class="text-[10px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-200">Budget Urip Jawa Tengah</span>
+              <span class="hidden sm:inline text-[10px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-200 whitespace-nowrap">Budget Urip Jawa Tengah</span>
             </div>
-            <p class="text-xs text-slate-500 hidden sm:block">Kelola Gaji, Pemasukan Sampingan & Rekap Belanja Rumah Tangga Jateng</p>
+            <p class="text-xs text-slate-500 hidden sm:block truncate">Ekonomi & Biaya Hidup Penduduk Jawa Tengah</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-3 shrink-0">
           <!-- Month Selector -->
           <div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-lg border border-slate-200">
             <i data-lucide="calendar" class="w-4 h-4 text-slate-500 ml-1"></i>
@@ -102,28 +102,32 @@
       </div>
 
       <!-- NAVIGATION TABS -->
-      <nav class="flex gap-2 sm:gap-6 overflow-x-auto no-scrollbar border-t border-slate-100 py-2.5 text-sm font-medium">
-        <button onclick="switchTab('analytics')" id="tab-analytics" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-emerald-700 bg-emerald-50 font-semibold transition">
+      <nav class="flex gap-2 sm:gap-6 overflow-x-auto no-scrollbar border-t border-slate-100 py-2.5 text-sm font-medium max-w-full w-full">
+        <button onclick="switchTab('analytics')" id="tab-analytics" class="tab-btn shrink-0 whitespace-nowrap flex items-center gap-2 px-3 py-1.5 rounded-lg text-emerald-700 bg-emerald-50 font-semibold transition">
           <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
           <span>Dashboard & Analitik</span>
         </button>
-        <button onclick="switchTab('expenses')" id="tab-expenses" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+        <button onclick="switchTab('expenses')" id="tab-expenses" class="tab-btn shrink-0 whitespace-nowrap flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
           <i data-lucide="receipt" class="w-4 h-4"></i>
           <span>Pengeluaran Belanja</span>
         </button>
-        <button onclick="switchTab('incomes')" id="tab-incomes" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+        <button onclick="switchTab('incomes')" id="tab-incomes" class="tab-btn shrink-0 whitespace-nowrap flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
           <i data-lucide="trending-up" class="w-4 h-4"></i>
           <span>Pemasukan & Sampingan</span>
         </button>
-        <button onclick="switchTab('prices')" id="tab-prices" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+        <button onclick="switchTab('prices')" id="tab-prices" class="tab-btn shrink-0 whitespace-nowrap flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
           <i data-lucide="tag" class="w-4 h-4"></i>
           <span>Katalog Harga Jateng</span>
         </button>
-        <button onclick="switchTab('budgets')" id="tab-budgets" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+        <button onclick="switchTab('budgets')" id="tab-budgets" class="tab-btn shrink-0 whitespace-nowrap flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
           <i data-lucide="target" class="w-4 h-4"></i>
           <span>Anggaran Kategori</span>
         </button>
-        <button onclick="switchTab('android')" id="tab-android" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+        <button onclick="switchTab('economy')" id="tab-economy" class="tab-btn shrink-0 whitespace-nowrap flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+          <i data-lucide="globe-2" class="w-4 h-4"></i>
+          <span>Ekonomi & Dolar</span>
+        </button>
+        <button onclick="switchTab('android')" id="tab-android" class="tab-btn shrink-0 whitespace-nowrap flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
           <i data-lucide="smartphone" class="w-4 h-4"></i>
           <span>Backend Android</span>
         </button>
@@ -202,6 +206,49 @@
         </div>
       </div>
 
+      <!-- ==================================================== -->
+      <!-- CETAK / UNDUH LAPORAN -->
+      <!-- ==================================================== -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center gap-4">
+          <div class="flex items-center gap-3 flex-1 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <i data-lucide="file-down" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="font-bold text-slate-900 text-sm">Cetak / Unduh Laporan</p>
+              <p class="text-xs text-slate-500 truncate">
+                Analisa pemasukan &amp; pengeluaran siap cetak, Excel, atau CSV.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="reportMonthFrom" class="sr-only">Dari bulan</label>
+            <input type="month" id="reportMonthFrom" value=""
+                   class="text-xs border border-slate-200 rounded-lg px-2 py-1.5 text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+            <span class="text-xs text-slate-400">s/d</span>
+            <label for="reportMonthTo" class="sr-only">Sampai bulan</label>
+            <input type="month" id="reportMonthTo" value=""
+                   class="text-xs border border-slate-200 rounded-lg px-2 py-1.5 text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+
+            <button id="btnReportPrint" type="button"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak / PDF
+            </button>
+            <button id="btnReportXlsx" type="button"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition">
+              <i data-lucide="sheet" class="w-3.5 h-3.5"></i> Excel
+            </button>
+            <button id="btnReportCsv" type="button"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i> CSV
+            </button>
+          </div>
+        </div>
+        <div id="reportQuickStats" class="px-4 sm:px-5 pb-4 grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+      </div>
+
       <!-- SMART INSIGHTS ALERT -->
       <div id="insightsContainer" class="space-y-2">
         <!-- Rendered by JS -->
@@ -218,7 +265,7 @@
             </h3>
             <span class="text-xs text-slate-500">Gaji vs Sampingan</span>
           </div>
-          <div class="flex-1 flex items-center justify-center min-h-[220px]">
+          <div class="flex-1 flex items-center justify-center min-h-[320px]">
             <canvas id="incomeCompositionChart"></canvas>
           </div>
         </div>
@@ -232,7 +279,7 @@
             </h3>
             <span class="text-xs text-slate-500">Alokasi Biaya</span>
           </div>
-          <div class="flex-1 flex items-center justify-center min-h-[220px]">
+          <div class="flex-1 flex items-center justify-center min-h-[320px]">
             <canvas id="expenseCategoryChart"></canvas>
           </div>
         </div>
@@ -246,7 +293,7 @@
             </h3>
             <span class="text-xs text-slate-500">Bulan Ini</span>
           </div>
-          <div class="flex-1 flex items-center justify-center min-h-[220px]">
+          <div class="flex-1 flex items-center justify-center min-h-[320px]">
             <canvas id="dailyTrendChart"></canvas>
           </div>
         </div>
@@ -492,7 +539,197 @@
     </section>
 
     <!-- ==================================================== -->
-    <!-- TAB 6: BACKEND UNTUK APLIKASI ANDROID -->
+    <!-- TAB 6: ANALISA EKONOMI PENDUDUK JAWA TENGAH -->
+    <!-- ==================================================== -->
+    <section id="section-economy" class="hidden space-y-6">
+
+      <!-- KONTROL SIMULASI -->
+      <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="globe-2" class="w-5 h-5 text-emerald-600"></i>
+              Analisa Ekonomi Penduduk Jawa Tengah
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">Dampak kurs dolar, komoditas impor, indikator moneter, dan simulasi biaya hidup minimal.</p>
+          </div>
+          <div class="flex flex-wrap items-end gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label class="block text-[11px] font-semibold text-slate-500">Kurs USD/IDR</label>
+                <button onclick="refreshLiveKurs()" id="ecoLiveBtn" title="Ambil kurs terbaru"
+                  class="flex items-center gap-1 text-[10px] font-bold text-emerald-700 hover:text-emerald-900 transition">
+                  <i data-lucide="refresh-cw" class="w-3 h-3" id="ecoLiveIcon"></i>
+                  <span id="ecoLiveState">live</span>
+                </button>
+              </div>
+              <input id="ecoKurs" type="number" min="10000" max="30000" step="50" value="16650"
+                oninput="onEconomyInput()"
+                class="w-32 px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <p id="ecoKursSource" class="text-[9px] text-slate-400 mt-0.5 max-w-[8rem] truncate">&nbsp;</p>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Skenario</label>
+              <select id="ecoScenario" onchange="onEconomyInput()"
+                class="px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="hemat">Hemat / Minimal</option>
+                <option value="normal" selected>Normal / Wajar</option>
+                <option value="pesimis">Pesimis / Tertekan</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Jiwa</label>
+              <input id="ecoHousehold" type="number" min="1" max="8" value="1"
+                oninput="onEconomyInput()"
+                class="w-20 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+          </div>
+        </div>
+        <div id="ecoInsights" class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4"></div>
+      </div>
+
+      <!-- INDIKATOR MAKRO -->
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-slate-900 text-sm uppercase tracking-wide">Indikator Ekonomi Moneter</h3>
+        <span class="text-[11px] text-slate-400">Data acuan edukasi</span>
+      </div>
+      <div id="ecoMacroCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- KARTU HASIL SIMULASI -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-3xl p-5 text-white shadow-lg">
+          <p class="text-xs font-medium text-emerald-100 uppercase tracking-wide">Biaya Hidup Minimal / Bulan</p>
+          <p id="ecoTotal" class="text-3xl font-extrabold mt-2">Rp 0</p>
+          <p id="ecoTotalSub" class="text-xs text-emerald-100 mt-1">—</p>
+          <div class="mt-4 pt-4 border-t border-white/20 space-y-2 text-xs">
+            <div class="flex justify-between"><span class="text-emerald-100">Efek kurs dolar</span><span id="ecoKursEffect" class="font-bold">Rp 0</span></div>
+            <div class="flex justify-between"><span class="text-emerald-100">Per jiwa</span><span id="ecoPerCapita" class="font-bold">Rp 0</span></div>
+            <div class="flex justify-between"><span class="text-emerald-100">Sisa vs UMP</span><span id="ecoSurplus" class="font-bold">Rp 0</span></div>
+          </div>
+        </div>
+        <div class="lg:col-span-2 bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+          <h3 class="font-bold text-slate-900 text-sm mb-1">Grafik Simulasi Biaya Bulanan vs Kurs</h3>
+          <p class="text-[11px] text-slate-500 mb-3">Bagaimana biaya hidup berubah saat rupiah melemah terhadap dolar.</p>
+          <div class="h-80"><canvas id="chartEconomyCurve"></canvas></div>
+        </div>
+      </div>
+
+      <!-- RINCIAN PENGELUARAN MINIMAL PER SKENARIO -->
+      <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+        <div class="flex items-start justify-between gap-3 mb-4 flex-wrap">
+          <div class="min-w-0">
+            <h3 class="font-bold text-slate-900 text-sm">Isi Keranjang per Skenario: Apa Saja yang Dibeli?</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Rincian pos belanja minimal tiap skenario -- bandingkan Hemat, Normal, dan Pesimis pos demi pos.</p>
+          </div>
+          <span id="ecoScenarioDetailMeta" class="text-[11px] text-slate-400 whitespace-nowrap">&nbsp;</span>
+        </div>
+        <div id="ecoScenarioDetail" class="grid grid-cols-1 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- KOMPOSISI BIAYA -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+          <h3 class="font-bold text-slate-900 text-sm mb-3">Komposisi Biaya Bulanan</h3>
+          <div class="h-80"><canvas id="chartEconomyComposition"></canvas></div>
+        </div>
+        <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+          <h3 class="font-bold text-slate-900 text-sm mb-3">Dampak Kurs per Pos Belanja</h3>
+          <div id="ecoExchangeImpact" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- PERBANDINGAN PARAMETER MAKRO + DAMPAK -->
+      <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+        <div class="flex items-start justify-between gap-3 mb-3 flex-wrap">
+          <div class="min-w-0">
+            <h3 class="font-bold text-slate-900 text-sm">Perbandingan Kenaikan Parameter Makro 2026</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Semua garis = perubahan sejak Januari 2026 (inflasi dalam poin persentase). Ujung garis = angka di kartu.</p>
+          </div>
+          <span id="ecoPressureBadge" class="shrink-0 px-2.5 py-1 bg-slate-100 text-slate-600 rounded-full text-[11px] font-bold">—</span>
+        </div>
+        <div class="h-96"><canvas id="chartEcoCompare"></canvas></div>
+        <div id="ecoCompareLegend" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 mt-3"></div>
+        <p id="ecoCompareNote" class="text-[10px] text-slate-400 mt-2 leading-relaxed"></p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+          <h3 class="font-bold text-slate-900 text-sm mb-1">Dampak Tiap Parameter ke Biaya Bulanan</h3>
+          <p class="text-[11px] text-slate-500 mb-3">Porsi tambahan belanja bulanan yang dibebankan tiap parameter.</p>
+          <div class="h-80"><canvas id="chartEcoImpact"></canvas></div>
+        </div>
+        <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+          <h3 class="font-bold text-slate-900 text-sm mb-1">Akumulasi Beban Ekstra Sepanjang Tahun</h3>
+          <p class="text-[11px] text-slate-500 mb-3">Tumpukan biaya tambahan yang ditanggung warga tiap bulan.</p>
+          <div class="h-80"><canvas id="chartEcoImpactCurve"></canvas></div>
+        </div>
+      </div>
+
+      <!-- KOMODITAS IMPOR -->
+      <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+        <div class="flex items-start justify-between gap-3 mb-3">
+          <div>
+            <h3 class="font-bold text-slate-900 text-sm">Komoditas Belanja yang Masih Diimpor (Terpapar Dolar)</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Dampak harga = perubahan kurs × porsi impor komoditas.</p>
+          </div>
+          <span id="ecoKursBadge" class="shrink-0 px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-full text-[11px] font-bold">—</span>
+        </div>
+        <div id="ecoImportedGoods" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- INDEKS ANOMALI 13 PANGAN STRATEGIS (Badan Pangan Nasional) -->
+      <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+        <div class="flex items-start justify-between gap-3 mb-3">
+          <div>
+            <h3 class="font-bold text-slate-900 text-sm">13 Pangan Strategis: Mana yang Ikut Naik karena Dolar?</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">
+              Indeks anomali harga Badan Pangan Nasional, diurutkan dari yang paling terpapar kurs.
+              Komoditas domestik jadi pembanding — kalau cabai naik tapi terigu tidak, penyebabnya bukan dolar.
+            </p>
+          </div>
+          <span id="ecoBapanasBadge" class="shrink-0 px-2.5 py-1 bg-slate-100 text-slate-500 rounded-full text-[11px] font-bold">—</span>
+        </div>
+        <div id="ecoFoodGroups" class="flex flex-wrap gap-1.5 mb-3"></div>
+        <div id="ecoFoodAnomaly" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2"></div>
+        <div class="h-[26rem] mt-4"><canvas id="chartEcoFoodAnomaly"></canvas></div>
+        <p id="ecoFoodNote" class="text-[10px] text-slate-400 mt-2 leading-relaxed"></p>
+      </div>
+
+      <!-- HARGA NOMINAL RUPIAH/KG DARI PASAR KAB. SEMARANG -->
+      <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+        <div class="flex items-start justify-between gap-3 mb-3">
+          <div>
+            <h3 class="font-bold text-slate-900 text-sm">Harga Nominal di Pasar Kab. Semarang (Rupiah/kg)</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">
+              Bukan indeks — ini harga yang benar-benar dibayar pembeli di Pasar Bandarjo &amp; Projo.
+            </p>
+          </div>
+          <span id="ecoMarketBadge" class="shrink-0 px-2.5 py-1 bg-slate-100 text-slate-500 rounded-full text-[11px] font-bold">—</span>
+        </div>
+        <div id="ecoMarketPrices" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        <div class="h-96 mt-4"><canvas id="chartEcoMarketPrices"></canvas></div>
+        <p id="ecoMarketNote" class="text-[10px] text-slate-400 mt-2 leading-relaxed"></p>
+      </div>
+
+      <!-- BENCHMARK GLOBAL: KEDELAI CBOT & TELUR DCE -->
+      <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+        <div class="flex items-start justify-between gap-3 mb-3">
+          <div>
+            <h3 class="font-bold text-slate-900 text-sm">Harga Dunia: Kedelai &amp; Telur</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">
+              Patokan global yang menentukan harga impor sebelum dikali kurs.
+            </p>
+          </div>
+          <span id="ecoBenchmarkBadge" class="shrink-0 px-2.5 py-1 bg-slate-100 text-slate-500 rounded-full text-[11px] font-bold">—</span>
+        </div>
+        <div id="ecoBenchmark" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        <p id="ecoBenchmarkNote" class="text-[10px] text-slate-400 mt-2 leading-relaxed"></p>
+      </div>
+
+    </section>
+
+    <!-- ==================================================== -->
+    <!-- TAB 7: BACKEND UNTUK APLIKASI ANDROID -->
     <!-- ==================================================== -->
     <section id="section-android" class="hidden space-y-6">
       <div class="bg-gradient-to-r from-emerald-800 to-teal-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl">
@@ -636,7 +873,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori *</label>
-            <select id="expenseCategoryInput" required class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500 bg-white">
+            <select id="expenseCategoryInput" onchange="onExpenseCategoryChanged()" required class="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-emerald-500 bg-white">
               <option value="Pangan & Sembako">Pangan & Sembako</option>
               <option value="Lauk Pauk & Protein">Lauk Pauk & Protein</option>
               <option value="Sayur & Bumbu">Sayur & Bumbu</option>
@@ -647,7 +884,12 @@
               <option value="Kesehatan">Kesehatan</option>
               <option value="Pendidikan / Anak">Pendidikan / Anak</option>
               <option value="Lain-lain">Lain-lain</option>
+              <option value="__custom__">+ Kategori Sendiri…</option>
             </select>
+            <div id="expenseCategoryCustomWrap" class="hidden mt-2">
+              <input type="text" id="expenseCategoryCustomInput" maxlength="40" oninput="onExpenseCategoryCustomInput()" placeholder="cth: Iuran RT, Cicilan Motor, Zakat" class="w-full text-sm border border-emerald-300 bg-emerald-50/40 rounded-xl p-2.5 outline-none focus:border-emerald-500">
+              <p id="expenseCategoryCustomHint" class="text-[11px] text-slate-400 mt-1">Tersimpan sebagai kategori baru dan otomatis muncul di filter serta laporan.</p>
+            </div>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal *</label>

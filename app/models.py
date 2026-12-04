@@ -125,6 +125,8 @@ class PriceReferenceResponse(PriceReferenceBase):
     id: int
     user_id: Optional[int] = None
     updated_at: str
+    # Ditandai router bila baris katalog ditimpa harga live MyPertamina.
+    fuel_live: bool = False
 
     class Config:
         from_attributes = True
@@ -133,7 +135,10 @@ class PriceReferenceResponse(PriceReferenceBase):
 class BudgetBase(BaseModel):
     category: str = Field(..., description="Kategori anggaran")
     monthly_limit: float = Field(..., gt=0, description="Batas alokasi anggaran bulanan")
-    month_year: str = Field(..., description="Bulan target (YYYY-MM), cth: 2026-11")
+    # Tanpa pola ini, "2026-13" tersimpan lalu tidak pernah cocok dengan
+    # filter month_year di GET/analitik -- anggaran hilang secara misterius.
+    month_year: str = Field(..., pattern=r"^\d{4}-(0[1-9]|1[0-2])$",
+                            description="Bulan target (YYYY-MM), cth: 2026-11")
 
 class BudgetCreate(BudgetBase):
     pass

@@ -8,6 +8,65 @@ DB_DIR = BASE_DIR / "data"
 DB_DIR.mkdir(parents=True, exist_ok=True)
 DB_PATH = DB_DIR / "budget.db"
 
+
+def _budgets_has_user_unique(cursor) -> bool:
+    """Benar bila ada index unik yang mencakup (user_id, category, month_year)."""
+    cursor.execute("PRAGMA index_list(budgets)")
+    for idx in cursor.fetchall():
+        if not idx[2]:  # kolom 'unique' dari PRAGMA index_list
+            continue
+        cursor.execute(f"PRAGMA index_info(\"{idx[1]}\")")
+        cols = {row[2] for row in cursor.fetchall()}
+        if cols == {"user_id", "category", "month_year"}:
+            return True
+    return False
+
+
+def _migrate_budgets_unique(cursor) -> None:
+    """Bangun ulang tabel budgets yang constraint uniknya masih lama.
+
+    Database buatan versi sebelum multi-user punya UNIQUE(category, month_year)
+    tanpa user_id. CREATE TABLE IF NOT EXISTS tidak memperbaiki tabel yang
+    sudah ada dan ALTER TABLE hanya bisa menambah kolom, bukan constraint.
+    Akibatnya upsert ON CONFLICT(user_id, ...) tidak cocok dengan constraint
+    mana pun dan setiap percobaan simpan anggaran gagal 500.
+    """
+    cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='budgets'")
+    if not cursor.fetchone():
+        return  # database baru; CREATE TABLE di atas sudah benar
+    if _budgets_has_user_unique(cursor):
+        return
+
+    # Kolom user_id bisa belum ada di tabel yang sangat tua (ALTER TABLE di
+    # init_db menambahkannya, tapi migrasi ini juga harus aman dipanggil
+    # sendiri). Kalau belum ada, semua baris jatuh ke pemilik default 1.
+    cursor.execute("PRAGMA table_info(budgets)")
+    cols = {row[1] for row in cursor.fetchall()}
+    user_expr = "COALESCE(user_id, 1)" if "user_id" in cols else "1"
+
+    cursor.execute("""
+        CREATE TABLE budgets_new (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL DEFAULT 1,
+            category TEXT NOT NULL,
+            monthly_limit REAL NOT NULL,
+            month_year TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(user_id, category, month_year),
+            FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+        );
+    """)
+    # OR IGNORE: kalau DB lama sempat menumpuk dua user pada satu
+    # (category, month_year), yang tersisa baris pertama -- bukan error 500.
+    cursor.execute(f"""
+        INSERT OR IGNORE INTO budgets_new (id, user_id, category, monthly_limit, month_year, created_at)
+        SELECT id, {user_expr}, category, monthly_limit, month_year, created_at
+        FROM budgets;
+    """)
+    cursor.execute("DROP TABLE budgets")
+    cursor.execute("ALTER TABLE budgets_new RENAME TO budgets")
+
+
 def get_db_path() -> Path:
     return DB_PATH
 
@@ -118,6 +177,8 @@ def init_db():
                 cursor.execute(f"ALTER TABLE {table} ADD COLUMN {col} INTEGER DEFAULT 1;")
             except sqlite3.OperationalError:
                 pass # Already exists
+
+        _migrate_budgets_unique(cursor)
 
         # Indexes for high performance isolation
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_incomes_user ON incomes(user_id, date);")

@@ -325,11 +325,11 @@ CENTRAL_JAVA_PRICE_SEED: List[Dict[str, Any]] = [
         "category": "Transportasi",
         "region": "Jawa Tengah",
         "unit": "liter",
-        "standard_price": 12100.0,
-        "price_min": 12100.0,
-        "price_max": 12500.0,
+        "standard_price": 15950.0,
+        "price_min": 15950.0,
+        "price_max": 15950.0,
         "is_custom": 0,
-        "notes": "Harga resmi SPBU Pertamina nonsubsidi Jateng"
+        "notes": "Harga live MyPertamina per 2026-12-04 (Jawa Tengah)"
     },
     {
         "name": "Servis Rutin & Ganti Oli Motor Matic",

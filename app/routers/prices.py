@@ -5,6 +5,7 @@ from app.database import get_db
 from app.models import PriceReferenceCreate, PriceReferenceUpdate, PriceReferenceResponse
 from app.auth import get_current_user
 from app.seed_data import CENTRAL_JAVA_PRICE_SEED
+from app import fuel_prices
 
 router = APIRouter(prefix="/api/prices", tags=["Price References (Daftar Harga Jawa Tengah)"])
 
@@ -39,7 +40,34 @@ def get_prices(
         cursor = conn.cursor()
         cursor.execute(query, params)
         rows = cursor.fetchall()
-        return [dict(row) for row in rows]
+        # BBM bisa berubah bulanan, jadi baris katalog Pertalite/Pertamax
+        # dst. ditimpa harga live dari API resmi MyPertamina (cache 6 jam).
+        # Dengan begini dropdown pengeluaran, kalkulator, dan halaman harga
+        # menampilkan angka yang sama tanpa perubahan di sisi klien.
+        live_fuel = fuel_prices.overlay()
+        result = []
+        for row in rows:
+            item = dict(row)
+            live = live_fuel.get(item.get("name")) if item.get("is_custom") == 0 else None
+            if live:
+                item["standard_price"] = live["price"]
+                item["price_min"] = live["price"]
+                item["price_max"] = live["price"]
+                suffix = " (fallback terverifikasi)" if live["stale"] else ""
+                item["notes"] = f"Harga live MyPertamina per {live['updated']}{suffix}"
+                item["fuel_live"] = True
+            result.append(item)
+        return result
+
+
+@router.get("/fuel")
+def get_fuel_prices(province: Optional[str] = Query(None, max_length=60)):
+    """Harga BBM live per provinsi (API resmi MyPertamina/Pertamina).
+
+    Publik: hanya data harga nasional, tanpa data pengguna.
+    """
+    return fuel_prices.get_province(province or fuel_prices.DEFAULT_PROVINCE)
+
 
 @router.post("", response_model=PriceReferenceResponse, status_code=201)
 def create_price_item(item: PriceReferenceCreate, current_user: Dict[str, Any] = Depends(get_current_user)):
