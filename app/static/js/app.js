@@ -260,6 +260,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (rTo && rTo.value === rFrom?.dataset.prevMonth) rTo.value = currentMonth;
     if (rFrom) rFrom.dataset.prevMonth = currentMonth;
     refreshReportStats?.();
+    resetQuickForms?.();
     refreshCurrentTabData();
   });
 
@@ -272,6 +273,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   await loadPriceReferencesCache();
   loadAnalytics();
   initReportControls();
+  initQuickForms();
 
   if (window.lucide) lucide.createIcons();
 });
@@ -622,23 +624,26 @@ async function loadExpenses() {
 
 const EXPENSE_CUSTOM_CATEGORY = '__custom__';
 
-function expenseCategoryOptions() {
-  return [...document.getElementById('expenseCategoryInput').options]
-    .map(o => o.value).filter(v => v && v !== EXPENSE_CUSTOM_CATEGORY);
+// Helper kategori dipakai dua tempat: modal lengkap (prefix 'expense') dan
+// form catat-cepat di halaman pengeluaran (prefix 'quickExpense').
+function expenseCategoryOptions(prefix = 'expense') {
+  const sel = document.getElementById(`${prefix}CategoryInput`);
+  return sel ? [...sel.options].map(o => o.value)
+    .filter(v => v && v !== EXPENSE_CUSTOM_CATEGORY) : [];
 }
 
-function onExpenseCategoryChanged() {
-  const wrap = document.getElementById('expenseCategoryCustomWrap');
-  const isCustom = document.getElementById('expenseCategoryInput').value === EXPENSE_CUSTOM_CATEGORY;
+function onExpenseCategoryChanged(prefix = 'expense') {
+  const wrap = document.getElementById(`${prefix}CategoryCustomWrap`);
+  const isCustom = document.getElementById(`${prefix}CategoryInput`).value === EXPENSE_CUSTOM_CATEGORY;
   wrap.classList.toggle('hidden', !isCustom);
-  if (isCustom) document.getElementById('expenseCategoryCustomInput').focus();
+  if (isCustom) document.getElementById(`${prefix}CategoryCustomInput`).focus();
 }
 
-function onExpenseCategoryCustomInput() {
-  const input = document.getElementById('expenseCategoryCustomInput');
-  const hint = document.getElementById('expenseCategoryCustomHint');
+function onExpenseCategoryCustomInput(prefix = 'expense') {
+  const input = document.getElementById(`${prefix}CategoryCustomInput`);
+  const hint = document.getElementById(`${prefix}CategoryCustomHint`);
   const val = input.value.trim();
-  const dup = val && expenseCategoryOptions().some(v => v.toLowerCase() === val.toLowerCase());
+  const dup = val && expenseCategoryOptions(prefix).some(v => v.toLowerCase() === val.toLowerCase());
   hint.textContent = dup
     ? `"${val}" sudah ada di daftar -- pilih saja dari dropdown.`
     : 'Tersimpan sebagai kategori baru dan otomatis muncul di filter serta laporan.';
@@ -646,14 +651,14 @@ function onExpenseCategoryCustomInput() {
     ? 'text-[11px] text-amber-600 mt-1' : 'text-[11px] text-slate-400 mt-1';
 }
 
-function resolveExpenseCategory() {
-  const sel = document.getElementById('expenseCategoryInput').value;
+function resolveExpenseCategory(prefix = 'expense') {
+  const sel = document.getElementById(`${prefix}CategoryInput`).value;
   if (sel !== EXPENSE_CUSTOM_CATEGORY) return sel;
-  const custom = document.getElementById('expenseCategoryCustomInput').value
+  const custom = document.getElementById(`${prefix}CategoryCustomInput`).value
     .replace(/\s+/g, ' ').trim().slice(0, 40);
   if (!custom) {
     showToast('Tulis dulu nama kategori buatan sendiri, cth: Iuran RT', 'error');
-    document.getElementById('expenseCategoryCustomInput').focus();
+    document.getElementById(`${prefix}CategoryCustomInput`).focus();
     return null;
   }
   return custom;
@@ -661,15 +666,15 @@ function resolveExpenseCategory() {
 
 // Saat mengedit: kategori buatan sendiri tidak ada di dropdown, jadi
 // pilih opsi "+ Kategori Sendiri..." dan isi teksnya dengan nilai lama.
-function applyExpenseCategory(category) {
-  const sel = document.getElementById('expenseCategoryInput');
+function applyExpenseCategory(category, prefix = 'expense') {
+  const sel = document.getElementById(`${prefix}CategoryInput`);
   if ([...sel.options].some(o => o.value === category)) {
     sel.value = category;
-    document.getElementById('expenseCategoryCustomWrap').classList.add('hidden');
+    document.getElementById(`${prefix}CategoryCustomWrap`).classList.add('hidden');
   } else {
     sel.value = EXPENSE_CUSTOM_CATEGORY;
-    document.getElementById('expenseCategoryCustomInput').value = category || '';
-    document.getElementById('expenseCategoryCustomWrap').classList.remove('hidden');
+    document.getElementById(`${prefix}CategoryCustomInput`).value = category || '';
+    document.getElementById(`${prefix}CategoryCustomWrap`).classList.remove('hidden');
   }
 }
 
@@ -705,7 +710,7 @@ function openExpenseModal(editItem = null) {
     document.getElementById('expenseModalTitle').innerHTML = '<i data-lucide="edit-3" class="w-5 h-5 text-emerald-600"></i><span>Edit Pengeluaran</span>';
     document.getElementById('expenseId').value = editItem.id;
     document.getElementById('expenseTitleInput').value = editItem.title;
-    applyExpenseCategory(editItem.category);
+    applyExpenseCategory(editItem.category, 'expense');
     document.getElementById('expenseAmountInput').value = editItem.amount;
     document.getElementById('expenseQtyInput').value = editItem.quantity || 1;
     document.getElementById('expenseUnitInput').value = editItem.unit || '';
@@ -793,15 +798,137 @@ async function submitExpense(event) {
 }
 
 // ====================================================
+// CATAT CEPAT DI HALAMAN PENGELUARAN & PEMASUKAN
+// Tombol Simpan langsung di halaman, tanpa membuka modal.
+// ====================================================
+function todayISO() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function resetQuickForms() {
+  // Default tanggal: hari ini, kecuali bulan yang dipilih di navigasi bukan
+  // bulan sekarang -- catatan harus langsung terlihat di daftar ter-filter.
+  const today = todayISO();
+  const d = currentMonth && currentMonth !== today.slice(0, 7)
+    ? `${currentMonth}-01` : today;
+  for (const id of ['quickExpenseDateInput', 'quickIncomeDateInput']) {
+    const el = document.getElementById(id);
+    if (el) el.value = d;
+  }
+}
+
+function initQuickForms() {
+  resetQuickForms();
+  const exp = document.getElementById('quickExpenseForm');
+  if (exp) exp.addEventListener('reset', () => setTimeout(resetQuickForms, 0));
+  const inc = document.getElementById('quickIncomeForm');
+  if (inc) inc.addEventListener('reset', () => setTimeout(resetQuickForms, 0));
+}
+
+async function submitQuickExpense(event) {
+  event.preventDefault();
+  const amount = parseFloat(document.getElementById('quickExpenseAmountInput').value);
+  if (!amount || amount <= 0) {
+    showToast('Isi nominal pengeluaran dengan angka lebih dari nol', 'error');
+    return;
+  }
+  const category = resolveExpenseCategory('quickExpense');
+  if (!category) return;
+
+  const payload = {
+    title: document.getElementById('quickExpenseTitleInput').value.trim(),
+    category: category,
+    amount: amount,
+    date: document.getElementById('quickExpenseDateInput').value,
+  };
+
+  try {
+    const res = await authFetch('/api/expenses', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (res.ok) {
+      showToast('Pengeluaran tersimpan');
+      document.getElementById('quickExpenseForm').reset();
+      resetQuickForms();
+      loadExpenses();
+      if (typeof refreshReportStats === 'function') refreshReportStats();
+      return;
+    }
+    let detail = null;
+    try { detail = (await res.json()).detail; } catch (_e) { /* bukan JSON */ }
+    if (Array.isArray(detail) && detail[0] && detail[0].msg) {
+      showToast(`Data tidak valid: ${detail[0].msg}`, 'error');
+    } else if (typeof detail === 'string' && detail) {
+      showToast(detail, 'error');
+    } else {
+      showToast(`Gagal menyimpan pengeluaran (kode ${res.status})`, 'error');
+    }
+  } catch (err) {
+    showToast('Koneksi bermasalah', 'error');
+  }
+}
+
+async function submitQuickIncome(event) {
+  event.preventDefault();
+  const amount = parseFloat(document.getElementById('quickIncomeAmountInput').value);
+  if (!amount || amount <= 0) {
+    showToast('Isi nominal pemasukan dengan angka lebih dari nol', 'error');
+    return;
+  }
+  const type = document.getElementById('quickIncomeTypeInput').value;
+  const payload = {
+    title: document.getElementById('quickIncomeTitleInput').value.trim(),
+    // kategori otomatis mengikuti tipe, sama seperti modal lengkap
+    category: INCOME_TYPE_CATEGORY[type] || 'Lainnya',
+    income_type: type,
+    amount: amount,
+    date: document.getElementById('quickIncomeDateInput').value,
+  };
+
+  try {
+    const res = await authFetch('/api/incomes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (res.ok) {
+      showToast('Pemasukan tersimpan');
+      document.getElementById('quickIncomeForm').reset();
+      resetQuickForms();
+      loadIncomes();
+      if (typeof refreshReportStats === 'function') refreshReportStats();
+      return;
+    }
+    let detail = null;
+    try { detail = (await res.json()).detail; } catch (_e) { /* bukan JSON */ }
+    if (Array.isArray(detail) && detail[0] && detail[0].msg) {
+      showToast(`Data tidak valid: ${detail[0].msg}`, 'error');
+    } else if (typeof detail === 'string' && detail) {
+      showToast(detail, 'error');
+    } else {
+      showToast(`Gagal menyimpan pemasukan (kode ${res.status})`, 'error');
+    }
+  } catch (err) {
+    showToast('Koneksi bermasalah', 'error');
+  }
+}
+
+// ====================================================
 // INCOMES (PEMASUKAN & SUMBER SAMPINGAN)
 // ====================================================
+const INCOME_TYPE_CATEGORY = {
+  salary: 'Gaji Utama',
+  side_income: 'Pekerjaan Sampingan',
+  investment: 'Investasi & Pasif',
+  other: 'Bonus / Lain-lain',
+};
+
 function onIncomeTypeChanged() {
   const type = document.getElementById('incomeTypeInput').value;
-  const catInput = document.getElementById('incomeCategoryInput');
-  if (type === 'salary') catInput.value = 'Gaji Utama';
-  else if (type === 'side_income') catInput.value = 'Pekerjaan Sampingan';
-  else if (type === 'investment') catInput.value = 'Investasi & Pasif';
-  else catInput.value = 'Bonus / Lain-lain';
+  document.getElementById('incomeCategoryInput').value =
+    INCOME_TYPE_CATEGORY[type] || 'Lainnya';
 }
 
 async function loadIncomes() {
